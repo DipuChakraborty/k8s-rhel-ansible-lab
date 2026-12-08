@@ -3,7 +3,7 @@
   become: true
   roles: [common]
 
-- name: Kubernetes node prerequisites
+- name: Kubernetes node prerequisites and runtime
   hosts: k8s
   become: true
-  roles: [kubernetes]
+  roles: [kubernetes, containerd]

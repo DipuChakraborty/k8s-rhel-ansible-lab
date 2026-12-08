@@ -1,0 +1,29 @@
+- name: Add the Docker CE repository (provides containerd.io)
+  ansible.builtin.get_url:
+    url: "https://download.docker.com/linux/{{ 'rhel' if ansible_distribution == 'RedHat' else 'centos' }}/docker-ce.repo"
+    dest: /etc/yum.repos.d/docker-ce.repo
+    mode: "0644"
+
+- name: Install containerd
+  ansible.builtin.dnf:
+    name: containerd.io
+    state: present
+
+- name: Read the default containerd config
+  ansible.builtin.command: containerd config default
+  register: containerd_default
+  changed_when: false
+  check_mode: false
+
+- name: Write containerd config with the systemd cgroup driver
+  ansible.builtin.copy:
+    dest: /etc/containerd/config.toml
+    content: "{{ containerd_default.stdout | regex_replace('SystemdCgroup = false', 'SystemdCgroup = true') }}\n"
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Start and enable containerd
+  ansible.builtin.service:
+    name: containerd
+    state: started
+    enabled: true
