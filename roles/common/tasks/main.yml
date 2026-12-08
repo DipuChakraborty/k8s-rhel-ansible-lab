@@ -1,0 +1,19 @@
+- name: Populate /etc/hosts from the inventory
+  ansible.builtin.blockinfile:
+    path: /etc/hosts
+    marker: "# {mark} LAB NODES"
+    block: |
+      {% for host in groups['lab'] %}
+      {{ hostvars[host].ansible_host }} {{ host }}
+      {% endfor %}
+
+- name: Install chrony
+  ansible.builtin.dnf:
+    name: chrony
+    state: present
+
+- name: Start and enable chronyd
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true

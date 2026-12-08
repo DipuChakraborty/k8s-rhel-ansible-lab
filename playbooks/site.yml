@@ -1,0 +1,9 @@
+- name: Common setup for all lab servers
+  hosts: lab
+  become: true
+  roles: [common]
+
+- name: Kubernetes node prerequisites
+  hosts: k8s
+  become: true
+  roles: [kubernetes]
