@@ -1,0 +1,213 @@
+[WARNING]: Collection community.general does not support Ansible version
+2.14.18
+[WARNING]: Collection ansible.posix does not support Ansible version 2.14.18
+
+PLAY [Common setup for all lab servers] ****************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redhat2]
+ok: [redhat3]
+ok: [redhat1]
+ok: [master]
+
+TASK [common : Populate /etc/hosts from the inventory] *************************
+ok: [redhat2]
+ok: [master]
+ok: [redhat3]
+ok: [redhat1]
+
+TASK [common : Install chrony] *************************************************
+ok: [redhat2]
+ok: [redhat1]
+ok: [master]
+ok: [redhat3]
+
+TASK [common : Start and enable chronyd] ***************************************
+ok: [redhat1]
+ok: [master]
+ok: [redhat2]
+ok: [redhat3]
+
+PLAY [Kubernetes node prerequisites and runtime] *******************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [master]
+ok: [redhat2]
+ok: [redhat1]
+
+TASK [kubernetes : Turn swap off now] ******************************************
+skipping: [master]
+skipping: [redhat1]
+skipping: [redhat2]
+
+TASK [kubernetes : Keep swap off after reboot] *********************************
+ok: [redhat1]
+ok: [redhat2]
+ok: [master]
+
+TASK [kubernetes : Load kernel modules at boot] ********************************
+ok: [redhat2]
+ok: [master]
+ok: [redhat1]
+
+TASK [kubernetes : Load kernel modules now] ************************************
+ok: [redhat1] => (item=overlay)
+ok: [redhat2] => (item=overlay)
+ok: [master] => (item=overlay)
+ok: [redhat1] => (item=br_netfilter)
+ok: [redhat2] => (item=br_netfilter)
+ok: [master] => (item=br_netfilter)
+
+TASK [kubernetes : Kernel networking settings] *********************************
+ok: [redhat1] => (item=net.bridge.bridge-nf-call-iptables)
+ok: [redhat2] => (item=net.bridge.bridge-nf-call-iptables)
+ok: [master] => (item=net.bridge.bridge-nf-call-iptables)
+ok: [redhat1] => (item=net.bridge.bridge-nf-call-ip6tables)
+ok: [redhat2] => (item=net.bridge.bridge-nf-call-ip6tables)
+ok: [master] => (item=net.bridge.bridge-nf-call-ip6tables)
+ok: [redhat1] => (item=net.ipv4.ip_forward)
+ok: [redhat2] => (item=net.ipv4.ip_forward)
+ok: [master] => (item=net.ipv4.ip_forward)
+
+TASK [kubernetes : SELinux permissive (lab simplification)] ********************
+ok: [master]
+ok: [redhat2]
+ok: [redhat1]
+
+TASK [kubernetes : Stop firewalld (lab simplification)] ************************
+changed: [redhat2]
+changed: [redhat1]
+changed: [master]
+
+TASK [containerd : Add the Docker CE repository (provides containerd.io)] ******
+ok: [redhat1]
+ok: [master]
+ok: [redhat2]
+
+TASK [containerd : Install containerd] *****************************************
+ok: [redhat1]
+ok: [master]
+ok: [redhat2]
+
+TASK [containerd : Read the default containerd config] *************************
+ok: [redhat1]
+ok: [redhat2]
+ok: [master]
+
+TASK [containerd : Write containerd config with the systemd cgroup driver] *****
+ok: [redhat1]
+ok: [redhat2]
+ok: [master]
+
+TASK [containerd : Start and enable containerd] ********************************
+ok: [redhat1]
+ok: [redhat2]
+ok: [master]
+
+TASK [k8s_packages : Add the Kubernetes package repository] ********************
+changed: [redhat2]
+changed: [redhat1]
+changed: [master]
+
+TASK [k8s_packages : Install kubelet, kubeadm, kubectl and tc] *****************
+changed: [redhat2]
+changed: [master]
+changed: [redhat1]
+
+TASK [k8s_packages : Enable kubelet (it will restart until the node is initialized)] ***
+changed: [redhat2]
+changed: [master]
+changed: [redhat1]
+
+TASK [nfs_client : Install nfs-utils on Kubernetes nodes] **********************
+changed: [redhat1]
+changed: [master]
+changed: [redhat2]
+
+PLAY [NFS server] **************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redhat3]
+
+TASK [nfs_server : Install nfs-utils] ******************************************
+changed: [redhat3]
+
+TASK [nfs_server : Create the export directory] ********************************
+changed: [redhat3]
+
+TASK [nfs_server : Export it to the lab network] *******************************
+changed: [redhat3]
+
+TASK [nfs_server : Start and enable nfs-server] ********************************
+changed: [redhat3]
+
+RUNNING HANDLER [nfs_server : Re-export] ***************************************
+changed: [redhat3]
+
+PLAY [Initialise the control plane] ********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [master]
+
+TASK [control_plane : Check if the cluster is already initialised] *************
+ok: [master]
+
+TASK [control_plane : kubeadm init] ********************************************
+changed: [master]
+
+TASK [control_plane : Create /root/.kube] **************************************
+changed: [master]
+
+TASK [control_plane : Copy admin kubeconfig for root] **************************
+changed: [master]
+
+TASK [control_plane : Install the Calico operator] *****************************
+changed: [master]
+
+TASK [control_plane : Template Calico custom resources with our pod CIDR] ******
+changed: [master]
+
+TASK [control_plane : Apply Calico custom resources] ***************************
+FAILED - RETRYING: [master]: Apply Calico custom resources (12 retries left).
+FAILED - RETRYING: [master]: Apply Calico custom resources (11 retries left).
+ok: [master]
+
+PLAY [Join the workers] ********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [redhat2]
+ok: [redhat1]
+
+TASK [workers : Create a join command on the control plane] ********************
+ok: [redhat1 -> master(192.168.142.100)]
+
+TASK [workers : Join this node to the cluster] *********************************
+changed: [redhat1]
+changed: [redhat2]
+
+PLAY [Apply hardening, RBAC and NetworkPolicy] *********************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [master]
+
+TASK [workloads : Wait until all nodes are Ready] ******************************
+ok: [master]
+
+TASK [workloads : Create manifests directory] **********************************
+changed: [master]
+
+TASK [workloads : Copy manifests to the control plane] *************************
+changed: [master] => (item=/root/nfs-lab/files/00-namespace.yaml)
+changed: [master] => (item=/root/nfs-lab/files/10-rbac.yaml)
+changed: [master] => (item=/root/nfs-lab/files/20-networkpolicy.yaml)
+changed: [master] => (item=/root/nfs-lab/files/30-nfs-pv.yaml)
+
+TASK [workloads : Apply manifests] *********************************************
+ok: [master]
+
+PLAY RECAP *********************************************************************
+master                     : ok=33   changed=12   unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redhat1                    : ok=23   changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redhat2                    : ok=22   changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+redhat3                    : ok=10   changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

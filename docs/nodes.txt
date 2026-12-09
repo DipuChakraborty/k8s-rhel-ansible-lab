@@ -1,0 +1,4 @@
+NAME      STATUS   ROLES           AGE     VERSION    INTERNAL-IP       EXTERNAL-IP   OS-IMAGE                              KERNEL-VERSION                 CONTAINER-RUNTIME
+master    Ready    control-plane   9m12s   v1.35.12   192.168.142.100   <none>        Red Hat Enterprise Linux 9.9 (Plow)   5.14.0-741.29.1.el9_9.x86_64   containerd://2.4.2
+redhat1   Ready    <none>          8m33s   v1.35.12   192.168.142.101   <none>        Red Hat Enterprise Linux 9.9 (Plow)   5.14.0-741.29.1.el9_9.x86_64   containerd://2.4.2
+redhat2   Ready    <none>          8m33s   v1.35.12   192.168.142.102   <none>        Red Hat Enterprise Linux 9.9 (Plow)   5.14.0-741.29.1.el9_9.x86_64   containerd://2.4.2

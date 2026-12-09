@@ -1,0 +1,11 @@
+NAMESPACE          NAME                                                   POD-SELECTOR     AGE
+calico-apiserver   networkpolicy.networking.k8s.io/allow-apiserver        apiserver=true   9m1s
+lab                networkpolicy.networking.k8s.io/allow-dns-egress       <none>           6m28s
+lab                networkpolicy.networking.k8s.io/allow-same-namespace   <none>           6m28s
+lab                networkpolicy.networking.k8s.io/default-deny-all       <none>           6m28s
+
+NAMESPACE   NAME                      CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM         STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+            persistentvolume/nfs-pv   5Gi        RWX            Retain           Bound    lab/nfs-pvc                  <unset>                          6m28s
+
+NAMESPACE   NAME                            STATUS   VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+lab         persistentvolumeclaim/nfs-pvc   Bound    nfs-pv   5Gi        RWX                           <unset>                 6m28s

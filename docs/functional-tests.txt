@@ -1,0 +1,1 @@
+NFS test: pod in namespace lab wrote hello-from-k8s to redhat3:/srv/nfs/k8s/test.txt. NetworkPolicy test: external egress from lab namespace blocked by default-deny.
