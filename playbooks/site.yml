@@ -1,9 +1,24 @@
+---
 - name: Common setup for all lab servers
   hosts: lab
-  become: true
   roles: [common]
 
 - name: Kubernetes node prerequisites and runtime
   hosts: k8s
-  become: true
-  roles: [kubernetes, containerd]
+  roles: [kubernetes, containerd, k8s_packages, nfs_client]
+
+- name: NFS server
+  hosts: nfs
+  roles: [nfs_server]
+
+- name: Initialise the control plane
+  hosts: control_plane
+  roles: [control_plane]
+
+- name: Join the workers
+  hosts: workers
+  roles: [workers]
+
+- name: Apply hardening, RBAC and NetworkPolicy
+  hosts: control_plane
+  roles: [workloads]

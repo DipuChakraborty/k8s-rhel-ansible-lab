@@ -1,0 +1,7 @@
+collections:
+  - name: ansible.posix
+  - name: community.general
+EOF
+ansible-galaxy collection install -r requirements.yml
+
+curl -sI https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/tigera-operator.yaml | head -1

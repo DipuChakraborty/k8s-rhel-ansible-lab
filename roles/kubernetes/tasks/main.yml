@@ -1,24 +1,21 @@
+---
 - name: Turn swap off now
   ansible.builtin.command: swapoff -a
-  when: ansible_swaptotal_mb > 0
+  when: ansible_facts['swaptotal_mb'] > 0
 
-- name: Comment swap out of fstab
+- name: Keep swap off after reboot
   ansible.builtin.replace:
     path: /etc/fstab
     regexp: '^([^#].*\sswap\s.*)$'
     replace: '# \1'
 
-- name: SELinux permissive (lab build)
-  ansible.posix.selinux:
-    policy: targeted
-    state: permissive
-
-- name: Kernel modules load at boot
+- name: Load kernel modules at boot
   ansible.builtin.copy:
     dest: /etc/modules-load.d/k8s.conf
     content: |
       overlay
       br_netfilter
+    mode: "0644"
 
 - name: Load kernel modules now
   community.general.modprobe:
@@ -26,7 +23,7 @@
     state: present
   loop: [overlay, br_netfilter]
 
-- name: Kubernetes sysctl settings
+- name: Kernel networking settings
   ansible.posix.sysctl:
     name: "{{ item }}"
     value: "1"
@@ -37,34 +34,14 @@
     - net.bridge.bridge-nf-call-ip6tables
     - net.ipv4.ip_forward
 
-- name: Make sure firewalld is running
+- name: SELinux permissive (lab simplification)
+  ansible.posix.selinux:
+    policy: targeted
+    state: permissive
+
+- name: Stop firewalld (lab simplification)
   ansible.builtin.service:
     name: firewalld
-    state: started
-    enabled: true
-
-- name: Control-plane firewall ports
-  ansible.posix.firewalld:
-    port: "{{ item }}"
-    permanent: true
-    immediate: true
-    state: enabled
-  loop: [6443/tcp, 2379-2380/tcp, 10250/tcp, 10257/tcp, 10259/tcp, 179/tcp]
-  when: "'control_plane' in group_names"
-
-- name: Worker firewall ports
-  ansible.posix.firewalld:
-    port: "{{ item }}"
-    permanent: true
-    immediate: true
-    state: enabled
-  loop: [10250/tcp, 10256/tcp, 30000-32767/tcp, 179/tcp]
-  when: "'workers' in group_names"
-
-- name: Trust the pod network
-  ansible.posix.firewalld:
-    source: "{{ pod_cidr }}"
-    zone: trusted
-    permanent: true
-    immediate: true
-    state: enabled
+    state: stopped
+    enabled: false
+  failed_when: false

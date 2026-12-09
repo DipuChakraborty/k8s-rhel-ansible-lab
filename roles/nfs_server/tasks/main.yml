@@ -1,0 +1,31 @@
+---
+- name: Install nfs-utils
+  ansible.builtin.dnf:
+    name: nfs-utils
+    state: present
+
+- name: Create the export directory
+  ansible.builtin.file:
+    path: /srv/nfs/k8s
+    state: directory
+    mode: "0777"
+
+- name: Export it to the lab network
+  ansible.builtin.copy:
+    dest: /etc/exports
+    content: "/srv/nfs/k8s 192.168.142.0/24(rw,sync,no_root_squash)\n"
+    mode: "0644"
+  notify: Re-export
+
+- name: Start and enable nfs-server
+  ansible.builtin.service:
+    name: nfs-server
+    state: started
+    enabled: true
+
+- name: Stop firewalld (lab simplification)
+  ansible.builtin.service:
+    name: firewalld
+    state: stopped
+    enabled: false
+  failed_when: false

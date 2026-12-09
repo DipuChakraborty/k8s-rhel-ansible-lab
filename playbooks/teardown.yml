@@ -1,0 +1,10 @@
+---
+- name: Reset the Kubernetes cluster
+  hosts: k8s
+  tasks:
+    - name: kubeadm reset
+      ansible.builtin.command: kubeadm reset -f
+
+    - name: Clean CNI and kubeconfig leftovers
+      ansible.builtin.shell: rm -rf /etc/cni/net.d /root/.kube /var/lib/etcd
+      changed_when: true

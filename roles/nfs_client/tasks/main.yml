@@ -1,0 +1,5 @@
+---
+- name: Install nfs-utils on Kubernetes nodes
+  ansible.builtin.dnf:
+    name: nfs-utils
+    state: present

@@ -1,0 +1,23 @@
+- name: Add the Kubernetes package repository
+  ansible.builtin.yum_repository:
+    name: kubernetes
+    description: Kubernetes
+    baseurl: "https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/rpm/"
+    gpgcheck: true
+    gpgkey: "https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/rpm/repodata/repomd.xml.key"
+    exclude: kubelet kubeadm kubectl cri-tools kubernetes-cni
+
+- name: Install kubelet, kubeadm, kubectl and tc
+  ansible.builtin.dnf:
+    name:
+      - kubelet
+      - kubeadm
+      - kubectl
+      - iproute-tc
+    state: present
+    disable_excludes: kubernetes
+
+- name: Enable kubelet (it will restart until the node is initialized)
+  ansible.builtin.service:
+    name: kubelet
+    enabled: true

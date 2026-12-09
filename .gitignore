@@ -1,4 +1,7 @@
 *.retry
+*.log
+.kube/
+admin.conf
+*.pem
 *.key
-*.crt
-.vault_pass
+id_*

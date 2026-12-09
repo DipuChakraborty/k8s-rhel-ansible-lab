@@ -1,0 +1,22 @@
+---
+- name: Wait until all nodes are Ready
+  ansible.builtin.command: kubectl wait --for=condition=Ready node --all --timeout=600s
+  changed_when: false
+
+- name: Create manifests directory
+  ansible.builtin.file:
+    path: /root/manifests
+    state: directory
+    mode: "0755"
+
+- name: Copy manifests to the control plane
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/root/manifests/{{ item | basename }}"
+    mode: "0644"
+  with_fileglob:
+    - "{{ playbook_dir }}/../files/*.yaml"
+
+- name: Apply manifests
+  ansible.builtin.command: kubectl apply -f /root/manifests/
+  changed_when: false
